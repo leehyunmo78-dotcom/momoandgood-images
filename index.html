@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>모모앤굿 공식 링크 모음 | 스마트스토어 · 크몽 자료 · 영상 채널</title>
+<meta name="description" content="모모앤굿 공식 링크를 한곳에 모았습니다. 네이버 스마트스토어, 크몽 디지털 자료, 유튜브·틱톡·네이버 클립 영상 채널로 바로 이동하세요.">
+<meta name="theme-color" content="#2E6B4F">
+<meta property="og:type" content="website">
+<meta property="og:title" content="모모앤굿 공식 링크 모음">
+<meta property="og:description" content="스마트스토어 · 크몽 디지털 자료 · 영상 채널을 한곳에 모았습니다.">
+<meta property="og:image" content="https://leehyunmo78-dotcom.github.io/momoandgood-links/logo_cropped.png">
+<meta property="og:url" content="https://leehyunmo78-dotcom.github.io/momoandgood-links/">
+<link rel="icon" type="image/png" href="logo_cropped.png">
+<link rel="apple-touch-icon" href="logo_cropped.png">
+<style>
+  :root{
+    --cream:#FBF6EC;
+    --cream-2:#F4ECDB;
+    --white:#FFFFFF;
+    --green:#2E6B4F;
+    --green-dark:#1E4B36;
+    --green-soft:#E9F2EC;
+    --green-line:#C8DCCF;
+    --brown:#4A2A1A;
+    --ink:#26221D;
+    --muted:#625B50;
+    --peach:#F7C9A9;
+    --radius:20px;
+    --shadow:0 6px 18px rgba(74,42,26,.08);
+    --shadow-strong:0 10px 24px rgba(46,107,79,.24);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{font-size:18px;-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--cream);
+    background-image:radial-gradient(circle at 50% -80px, #EDF5EE 0%, rgba(237,245,238,0) 420px);
+    color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","맑은 고딕",system-ui,sans-serif;
+    line-height:1.5;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  .page{
+    max-width:480px;
+    margin:0 auto;
+    padding:22px 16px calc(34px + env(safe-area-inset-bottom));
+  }
+
+  /* ───── 헤더 ───── */
+  .hero{text-align:center;padding:6px 0 6px}
+  .hero__logo{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--white);
+    border:2px solid var(--cream-2);
+    border-radius:26px;
+    padding:14px 22px 10px;
+    box-shadow:var(--shadow);
+  }
+  .hero__logo img{display:block;width:112px;height:auto}
+  .hero__badge{
+    display:inline-block;
+    margin-top:16px;
+    padding:5px 14px;
+    border-radius:999px;
+    background:var(--green-soft);
+    color:var(--green-dark);
+    font-size:.8rem;
+    font-weight:700;
+    letter-spacing:.02em;
+  }
+  .hero h1{
+    margin:10px 0 8px;
+    font-size:1.72rem;
+    line-height:1.25;
+    letter-spacing:-.02em;
+    color:var(--brown);
+  }
+  .hero p{
+    margin:0 auto;
+    max-width:380px;
+    font-size:.98rem;
+    color:var(--muted);
+  }
+
+  /* ───── 섹션 ───── */
+  .section{margin-top:28px}
+  .section__head{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:0 0 12px 4px;
+  }
+  .section__head svg{flex:0 0 auto;width:24px;height:24px;color:var(--green)}
+  .section__head h2{
+    margin:0;
+    font-size:1.16rem;
+    line-height:1.3;
+    letter-spacing:-.01em;
+    color:var(--brown);
+  }
+  .section__note{
+    margin:-4px 4px 12px;
+    font-size:.88rem;
+    color:var(--muted);
+  }
+
+  /* ───── 링크 카드(버튼) ───── */
+  .stack{display:flex;flex-direction:column;gap:12px}
+  .card{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    width:100%;
+    min-height:84px;
+    padding:16px 16px 16px 18px;
+    background:var(--white);
+    border:2px solid var(--cream-2);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    text-decoration:none;
+    color:inherit;
+    -webkit-tap-highlight-color:rgba(46,107,79,.15);
+    transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+  }
+  .card:active{transform:scale(.985)}
+  .card:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+
+  .card__icon{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:52px;
+    height:52px;
+    border-radius:16px;
+    background:var(--green-soft);
+    color:var(--green-dark);
+  }
+  .card__icon svg{width:28px;height:28px;display:block}
+  .card__text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .card__tag{
+    font-size:.8rem;
+    font-weight:700;
+    color:var(--green-dark);
+    letter-spacing:.01em;
+  }
+  .card__title{
+    font-size:1.2rem;
+    font-weight:800;
+    line-height:1.3;
+    letter-spacing:-.01em;
+    color:var(--brown);
+  }
+  .card__desc{
+    font-size:.92rem;
+    line-height:1.45;
+    color:var(--muted);
+  }
+  .card__arrow{
+    flex:0 0 auto;
+    font-size:1.45rem;
+    font-weight:700;
+    color:var(--green);
+    line-height:1;
+  }
+
+  /* 대표 버튼(스마트스토어) */
+  .card--primary{
+    background:var(--green);
+    border-color:var(--green);
+    box-shadow:var(--shadow-strong);
+    min-height:96px;
+    padding:18px 18px 18px 20px;
+  }
+  .card--primary .card__icon{background:rgba(255,255,255,.16);color:#fff}
+  .card--primary .card__tag{color:#D8ECDD}
+  .card--primary .card__title{color:#fff;font-size:1.3rem}
+  .card--primary .card__desc{color:#E4F1E7}
+  .card--primary .card__arrow{color:#fff}
+
+  /* 보조 버튼(크몽 전체 보기 등) */
+  .card--outline{
+    background:var(--green-soft);
+    border-color:var(--green-line);
+    box-shadow:none;
+    min-height:66px;
+    padding:14px 16px 14px 18px;
+  }
+  .card--outline .card__title{font-size:1.06rem}
+
+  /* 작은 링크(해외) */
+  .card--small{
+    min-height:66px;
+    padding:13px 16px 13px 18px;
+    box-shadow:none;
+    border-color:var(--cream-2);
+    background:rgba(255,255,255,.72);
+  }
+  .card--small .card__icon{width:42px;height:42px;border-radius:13px;background:var(--cream-2);color:var(--brown)}
+  .card--small .card__icon svg{width:22px;height:22px}
+  .card--small .card__title{font-size:1rem;font-weight:700}
+  .card--small .card__desc{font-size:.86rem}
+  .card--small .card__arrow{font-size:1.2rem;color:var(--brown)}
+
+  /* 안내 상자 */
+  .notice{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    margin-top:14px;
+    padding:13px 16px;
+    background:var(--cream-2);
+    border-radius:16px;
+    font-size:.9rem;
+    line-height:1.5;
+    color:var(--ink);
+  }
+  .notice svg{flex:0 0 auto;width:22px;height:22px;color:var(--green-dark);margin-top:1px}
+  .notice strong{font-weight:800;color:var(--green-dark)}
+
+  /* ───── 푸터 ───── */
+  .footer{
+    margin-top:30px;
+    padding-top:18px;
+    border-top:2px dashed var(--green-line);
+    text-align:center;
+    font-size:.82rem;
+    color:var(--muted);
+  }
+  .footer strong{display:block;font-size:.95rem;color:var(--brown);margin-bottom:4px}
+
+  @media (min-width:420px){
+    .page{padding-left:22px;padding-right:22px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .card{transition:none}
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <!-- ───────── 헤더 ───────── -->
+  <header class="hero">
+    <span class="hero__logo">
+      <img src="logo_cropped.png" alt="모모앤굿 MOMO &amp; GOOD 로고" width="112" height="159">
+    </span>
+    <div><span class="hero__badge">공식 링크 모음</span></div>
+    <h1>모모앤굿<br>공식 링크를 한곳에</h1>
+    <p>스토어 · 디지털 자료 · 영상 채널을 모았습니다.<br>가고 싶은 곳을 누르면 바로 이동합니다.</p>
+  </header>
+
+  <!-- ───────── 1. 쇼핑 · 스토어 ───────── -->
+  <section class="section" aria-labelledby="sec-shop">
+    <div class="section__head">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2.5 3.5h3l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.3L21 7H6"/></svg>
+      <h2 id="sec-shop">쇼핑 · 스토어</h2>
+    </div>
+    <div class="stack">
+      <a class="card card--primary" href="https://smartstore.naver.com/momoandgood">
+        <span class="card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5V20h16V9.5"/><path d="M2.5 9.5l2-5.5h15l2 5.5"/><path d="M2.5 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M9 20v-5h6v5"/></svg>
+        </span>
+        <span class="card__text">
+          <span class="card__tag">네이버 스마트스토어</span>
+          <span class="card__title">모모앤굿 스토어</span>
+          <span class="card__desc">생활용품 · 주방 · 수납 · 반려동물 용품을 판매합니다.</span>
+        </span>
+        <span class="card__arrow" aria-hidden="true">›</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ───────── 2. 디지털 자료 · 크몽 ───────── -->
+  <section class="section" aria-labelledby="sec-kmong">
+    <div class="section__head">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7"/><path d="M8.5 17h7"/></svg>
+      <h2 id="sec-kmong">PDF 디지털 자료 · 크몽</h2>
+    </div>
+
+    <div class="stack">
+      <!-- ── 크몽 승인 상품 버튼 (승인 확인된 것만 넣습니다) ──
+           새 상품이 승인되면 아래 카드 한 줄을 복사해서 위에 추가합니다.
+           <a class="card" href="https://kmong.com/gig/서비스ID">
+             <span class="card__icon" aria-hidden="true">PDF</span>
+             <span class="card__text">
+               <span class="card__tag">크몽 PDF 자료</span>
+               <span class="card__title">상품 이름</span>
+               <span class="card__desc">한 줄 설명 (결제 후 바로 내려받기)</span>
+             </span>
+             <span class="card__arrow" aria-hidden="true">›</span>
+           </a>
+      -->
+
+      <!-- 3호 · 지게차·굴착기 실기 요점 (승인 2026-12-30 14:10) -->
+      <a class="card" href="https://kmong.com/gig/1001866">
+        <span class="card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 20v-7h5l1.5-3H17"/><circle cx="8" cy="17.5" r="1.8"/><path d="M14 6.5h4l2 5v2h-6z"/></svg>
+        </span>
+        <span class="card__text">
+          <span class="card__tag">크몽 PDF 자료 · A4 20쪽</span>
+          <span class="card__title">지게차·굴착기 실기 코스·실격 요점</span>
+          <span class="card__desc">2027년 실기 대비 코스 도식·실격 사유·레버 조작·시험 일정 요약. 결제 후 PDF 바로 내려받기.</span>
+        </span>
+        <span class="card__arrow" aria-hidden="true">›</span>
+      </a>
+
+      <!-- 4호 · 부모님 큰글씨 건강수첩 (승인 2026-12-30 14:10) -->
+      <a class="card" href="https://kmong.com/gig/1002125">
+        <span class="card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.4-7.5-10.2A4.3 4.3 0 0 1 12 7.8a4.3 4.3 0 0 1 7.5 2.5c0 5.8-7.5 10.2-7.5 10.2z"/></svg>
+        </span>
+        <span class="card__text">
+          <span class="card__tag">크몽 PDF 자료 · A4 36쪽</span>
+          <span class="card__title">부모님 큰글씨 건강수첩</span>
+          <span class="card__desc">약 복용·병원 예약·혈압·혈당을 큰 글씨로 기록하는 인쇄용 기록장. 결제 후 PDF 바로 내려받기.</span>
+        </span>
+        <span class="card__arrow" aria-hidden="true">›</span>
+      </a>
+
+      <!-- 5호 · 어르신 두뇌활력 컬러학습지 100쪽 (승인 2026-12-30 14:32) -->
+      <a class="card" href="https://kmong.com/gig/1005394">
+        <span class="card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z"/><path d="M9 8h6"/><path d="M9 12h4"/></svg>
+        </span>
+        <span class="card__text">
+          <span class="card__tag">크몽 PDF 자료 · A4 100쪽</span>
+          <span class="card__title">어르신 두뇌활력 컬러학습지 100쪽</span>
+          <span class="card__desc">큰글씨 두뇌활력 문제 85쪽 + 정답지 11쪽 + 진도 체크표. 집에서 매일 한 장씩 풀어보세요. 결제 후 PDF 바로 내려받기.</span>
+        </span>
+        <span class="card__arrow" aria-hidden="true">›</span>
+      </a>
+
+      <!-- 6호 · 2027 5060 은퇴·재취업·연금·복지 체크표 (승인 2026-12-30 14:32) -->
+      <a class="card" href="https://kmong.com/gig/1005444">
+        <span class="card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 4.5h6v3H9z"/><path d="M8.3 11.2l1.5 1.5 2.4-2.4"/><path d="M14 11.8h2.5"/><path d="M8.3 15.6l1.5 1.5 2.4-2.4"/><path d="M14 16.2h2.5"/></svg>
+        </span>
+        <span class="card__text">
+          <span class="card__tag">크몽 PDF 자료 · A4 28쪽</span>
+          <span class="card__title">2027 5060 은퇴·복지 체크표</span>
+          <span class="card__desc">국민연금·기초연금, 건강보험 임의계속가입, 중장년 재취업·내일배움카드·복지 혜택을 한 권에 정리. 결제 후 PDF 바로 내려받기.</span>
+        </span>
+        <span class="card__arrow" aria-hidden="true">›</span>
+      </a>
+
+      <!-- 8호 · 2027 설 명절 용돈·차례상·인사말 체크북 (승인 2026-12-30 14:32) -->
+      <a class="card" href="https://kmong.com/gig/1005479">
+        <span class="card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="4" rx="1.2"/><path d="M5 12.5V20h14v-7.5"/><path d="M12 8.5V20"/><path d="M12 8.5c-1.2-3.2-5.5-3.4-5.5-.9 0 1 1 1.9 2.5 1.9z"/><path d="M12 8.5c1.2-3.2 5.5-3.4 5.5-.9 0 1-1 1.9-2.5 1.9z"/></svg>
+        </span>
+        <span class="card__text">
+          <span class="card__tag">크몽 PDF 자료 · A4 28쪽</span>
+          <span class="card__title">2027 설 명절 체크북</span>
+          <span class="card__desc">대상별 설 인사말 60선, 예산별 선물 아이디어 24선, 용돈 계획표, 차례상 배치도, 장보기 체크리스트. 결제 후 PDF 바로 내려받기.</span>
+        </span>
+        <span class="card__arrow" aria-hidden="true">›</span>
+      </a>
+
+      <!-- 크몽 전체 프로필 -->
+      <a class="card card--outline" href="https://kmong.com/@모모앤굿">
+        <span class="card__text">
+          <span class="card__title">크몽 @모모앤굿 전체 자료 보기</span>
+          <span class="card__desc">새로 승인된 자료도 이곳에 차례로 올라옵니다.</span>
+        </span>
+        <span class="card__arrow" aria-hidden="true">›</span>
+      </a>
+    </div>
+
+    <div class="notice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 10.5v6"/><path d="M12 7.2v.2"/></svg>
+      <span><strong>현재 가격과 옵션은 각 페이지에서 확인</strong>하실 수 있습니다.</span>
+    </div>
+  </section>
+
+  <!-- ───────── 3. 영상 채널 ───────── -->
+  <section class="section" aria-labelledby="sec-video">
+    <div class="section__head">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2l5 2.8-5 2.8z"/></svg>
+      <h2 id="sec-video">영상 채널</h2>
+    </div>
+
+    <div class="stack">
+      <a class="card" href="https://www.youtube.com/@momoandgood">
+        <span class="card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.4l5 2.6-5 2.6z"/></svg>
+        </span>
+        <span class="card__text">
+          <span class="card__tag">유튜브 @momoandgood</span>
+          <span class="card__title">모모앤굿 유튜브</span>
+          <span class="card__desc">생활 꿀팁과 쇼핑 정보를 짧은 영상으로 전합니다.</span>
+        </span>
+        <span class="card__arrow" aria-hidden="true">›</span>
+      </a>
+
+      <a class="card" href="https://www.tiktok.com/@user8656534094974">
+        <span class="card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4v10.3a3.6 3.6 0 1 1-3.1-3.6"/><path d="M14.5 4a5.4 5.4 0 0 0 5 4.6"/></svg>
+        </span>
+        <span class="card__text">
+          <span class="card__tag">틱톡 · 뚜뚜</span>
+          <span class="card__title">모모앤굿 틱톡</span>
+          <span class="card__desc">모모앤굿의 짧은 영상을 올리는 틱톡 채널입니다.</span>
+        </span>
+        <span class="card__arrow" aria-hidden="true">›</span>
+      </a>
+
+      <a class="card" href="https://clip.naver.com/@momoandgood">
+        <span class="card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10 9.5l4.5 2.5-4.5 2.5z"/><path d="M9 21h6"/></svg>
+        </span>
+        <span class="card__text">
+          <span class="card__tag">네이버 클립 @momoandgood</span>
+          <span class="card__title">모모앤굿 네이버 클립</span>
+          <span class="card__desc">네이버에서도 짧은 영상으로 만나실 수 있습니다.</span>
+        </span>
+        <span class="card__arrow" aria-hidden="true">›</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ───────── 4. 해외 (English) ───────── -->
+  <section class="section" aria-labelledby="sec-global">
+    <div class="section__head">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5c2.8 3 4.2 6.2 4.2 9.5s-1.4 6.5-4.2 9.5c-2.8-3-4.2-6.2-4.2-9.5S9.2 5.5 12 2.5z"/></svg>
+      <h2 id="sec-global">해외 · 글로벌 (English)</h2>
+    </div>
+    <div class="stack">
+      <a class="card card--small" href="https://hyunmo2.gumroad.com">
+        <span class="card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 19.5h16"/></svg>
+        </span>
+        <span class="card__text">
+          <span class="card__tag">Gumroad · English digital products</span>
+          <span class="card__title">모모앤굿 글로벌 스토어</span>
+          <span class="card__desc">영문 디지털 템플릿을 판매하는 해외 페이지입니다.</span>
+        </span>
+        <span class="card__arrow" aria-hidden="true">›</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ───────── 푸터 ───────── -->
+  <footer class="footer">
+    <strong>모모앤굿 · MOMO &amp; GOOD</strong>
+    © 2026 모모앤굿
+  </footer>
+
+</main>
+</body>
+</html>
