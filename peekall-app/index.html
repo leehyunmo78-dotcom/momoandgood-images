@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en" data-theme="light" class="peekall-checking">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.gumroad.com; worker-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="PeekAll — offline all-in-one document viewer. Open PDF, Word, Hangul, Excel, PowerPoint, images and text in one second, 100% on your device. First-time license activation, then offline forever.">
+  <meta name="theme-color" content="#FFFBF6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151826" media="(prefers-color-scheme: dark)">
+  <title>PeekAll — Offline all-in-one document viewer</title>
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="icons/favicon-32.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/gate.css">
+  <script src="js/license-gate.js"></script>
+</head>
+<body>
+  <!-- 공용 그라데이션 정의 (마스코트) -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="mgF" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#7C97FF"/><stop offset="1" stop-color="#5570F0"/>
+      </linearGradient>
+      <linearGradient id="mgB" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#4E66E0"/><stop offset="1" stop-color="#4056C9"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div id="app">
+    <header class="topbar">
+      <button class="brand" id="brandBtn" type="button" aria-label="홈으로">
+        <span class="brand-mark">
+          <svg viewBox="0 0 200 200" width="36" height="36" aria-hidden="true" focusable="false">
+            <rect x="32" y="54" width="68" height="36" rx="11" fill="url(#mgB)"/>
+            <rect x="32" y="72" width="136" height="92" rx="16" fill="url(#mgB)"/>
+            <g transform="rotate(-3 104 88)">
+              <rect x="64" y="24" width="80" height="126" rx="11" fill="#FFFFFF" stroke="#D8DFF7" stroke-width="2"/>
+              <path d="M122 24 h11 a11 11 0 0 1 11 11 v11 z" fill="#E3EAFF"/>
+              <circle cx="88" cy="70" r="5.5" fill="#2B2D42"/>
+              <circle cx="120" cy="70" r="5.5" fill="#2B2D42"/>
+              <circle cx="86.3" cy="68" r="1.9" fill="#FFFFFF"/>
+              <circle cx="118.3" cy="68" r="1.9" fill="#FFFFFF"/>
+              <circle cx="74" cy="84" r="7" fill="#FFB4A8" opacity="0.8"/>
+              <circle cx="134" cy="84" r="7" fill="#FFB4A8" opacity="0.8"/>
+              <path d="M89 85 Q104 99 119 85" fill="none" stroke="#2B2D42" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <rect x="32" y="104" width="136" height="60" rx="16" fill="url(#mgF)"/>
+            <path d="M46 108 H154" stroke="#FFFFFF" opacity="0.28" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="72" cy="110" r="9" fill="#FFFFFF" stroke="#D8DFF7" stroke-width="2"/>
+            <circle cx="136" cy="110" r="9" fill="#FFFFFF" stroke="#D8DFF7" stroke-width="2"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name" data-i18n="brand">바로뷰</span>
+          <span class="brand-tag" data-i18n="brandSub">오프라인 문서뷰어</span>
+        </span>
+      </button>
+      <div class="top-actions">
+        <button class="chip-btn" id="btnLang" type="button" aria-label="언어 바꾸기"><span class="icon-slot" id="langIconSlot"></span><span id="langLabel">EN</span></button>
+        <button class="chip-btn" id="btnTheme" type="button" aria-label="화면 밝기 바꾸기"><span class="icon-slot" id="themeIconSlot"></span><span id="themeLabel" class="optional-text">자동</span></button>
+        <button class="chip-btn" id="btnInfo" type="button"><span class="icon-slot" id="infoIconSlot"></span><span class="optional-text-long" data-i18n="infoBtn">정보 · 라이선스</span><span class="only-short" data-i18n="infoBtnShort">정보</span></button>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ============ 홈 ============ -->
+      <section id="viewHome" class="view" aria-labelledby="heroTitle">
+        <div class="hero card">
+          <div class="hero-mascot" aria-hidden="false">
+            <div class="mascot-glow"></div>
+            <svg class="mascot-svg" viewBox="0 0 200 200" role="img" aria-label="바로뷰 마스코트 — 폴더에서 얼굴을 내미는 다정한 종이 캐릭터" id="heroMascot">
+              <ellipse cx="100" cy="170" rx="58" ry="7" fill="#2B2D42" opacity="0.08"/>
+              <rect x="32" y="54" width="68" height="36" rx="11" fill="url(#mgB)"/>
+              <rect x="32" y="72" width="136" height="92" rx="16" fill="url(#mgB)"/>
+              <g transform="rotate(-3 104 88)">
+                <rect x="64" y="24" width="80" height="126" rx="11" fill="#FFFFFF" stroke="#D8DFF7" stroke-width="2"/>
+                <path d="M122 24 h11 a11 11 0 0 1 11 11 v11 z" fill="#E3EAFF"/>
+                <circle cx="88" cy="70" r="5.5" fill="#2B2D42"/>
+                <circle cx="120" cy="70" r="5.5" fill="#2B2D42"/>
+                <circle cx="86.3" cy="68" r="1.9" fill="#FFFFFF"/>
+                <circle cx="118.3" cy="68" r="1.9" fill="#FFFFFF"/>
+                <circle cx="74" cy="84" r="7" fill="#FFB4A8" opacity="0.8"/>
+                <circle cx="134" cy="84" r="7" fill="#FFB4A8" opacity="0.8"/>
+                <path d="M89 85 Q104 99 119 85" fill="none" stroke="#2B2D42" stroke-width="5" stroke-linecap="round"/>
+              </g>
+              <rect x="32" y="104" width="136" height="60" rx="16" fill="url(#mgF)"/>
+              <path d="M46 108 H154" stroke="#FFFFFF" opacity="0.28" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="72" cy="110" r="9" fill="#FFFFFF" stroke="#D8DFF7" stroke-width="2"/>
+              <circle cx="136" cy="110" r="9" fill="#FFFFFF" stroke="#D8DFF7" stroke-width="2"/>
+              <path d="M162 44 l3 8 8 3 -8 3 -3 8 -3-8-8-3 8-3z" fill="#FFB35C"/>
+              <path d="M36 40 l2 5 5 2 -5 2 -2 5 -2-5-5-2 5-2z" fill="#4ECFB0"/>
+            </svg>
+          </div>
+          <div class="hero-text">
+            <p class="eyebrow" data-i18n="eyebrow">안녕하세요! 무엇을 열어 볼까요?</p>
+            <h1 id="heroTitle" data-i18n="heroTitle">문서를 여는 가장 쉽고 다정한 방법</h1>
+            <p class="hero-sub" data-i18n="heroSub">광고도, 로그인도, 업로드도 없어요. 파일은 이 기기 안에서만 열리고 절대 밖으로 나가지 않습니다.</p>
+            <div class="hero-actions">
+              <button class="btn primary big" id="btnOpen" type="button">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>
+                <span data-i18n="openBtn">파일 열기</span>
+              </button>
+              <span class="drop-hint" data-i18n="dropHint">또는 파일을 여기로 끌어다 놓으세요</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <div class="dz-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6"/><path d="M9 14l3-3 3 3"/></svg>
+          </div>
+          <div class="dz-text">
+            <b data-i18n="dropTitle">여기에 파일을 놓으면 바로 열려요</b>
+            <span data-i18n="dropSub">텍스트 · 표 · 자막 · 이미지 · PDF · ZIP</span>
+          </div>
+        </div>
+
+        <section class="card samples" aria-labelledby="samplesTitle">
+          <div class="section-head">
+            <h2 id="samplesTitle" data-i18n="samplesTitle">샘플로 바로 체험해 보기</h2>
+            <span class="section-sub" data-i18n="samplesSub">누르면 1초 만에 열려요</span>
+          </div>
+          <div class="sample-grid" id="sampleGrid"></div>
+        </section>
+
+        <section class="card formats" aria-labelledby="formatsTitle">
+          <h2 id="formatsTitle" data-i18n="formatsTitle">지원 형식 (Phase 1)</h2>
+          <div class="fmt-chips" id="fmtChips"></div>
+          <p class="not-yet">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5h.01"/></svg>
+            <span data-i18n="notYet">아직 지원하지 않아요 — DOCX · XLSX · PPTX · HWPX (Phase 2 예정), HWP (Phase 3 예정)</span>
+          </p>
+        </section>
+
+        <section class="card recent" aria-labelledby="recentTitle">
+          <div class="section-head">
+            <h2 id="recentTitle" data-i18n="recentTitle">최근에 연 파일</h2>
+            <button class="link-btn" id="btnClearRecent" type="button" data-i18n="recentClear">기록 지우기</button>
+          </div>
+          <ul id="recentList" class="recent-list"></ul>
+          <p class="note-line" data-i18n="recentNote">이름 · 크기 · 형식만 이 기기에 기억하고, 파일 내용은 저장하지 않습니다.</p>
+        </section>
+      </section>
+
+      <!-- ============ 뷰어 (JS로 그림) ============ -->
+      <section id="viewViewer" class="view" hidden></section>
+    </main>
+
+    <footer class="foot">
+      <p data-i18n="footLine">바로뷰(PeekAll) Phase 1 · 100% 로컬 처리 · 서버 없음</p>
+    </footer>
+  </div>
+
+  <div id="printRoot" aria-hidden="true"></div>
+  <div id="overlayRoot"></div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <input type="file" id="fileInput" hidden>
+  <!-- Phase 2/3 로컬 번들 라이브러리 (외부 CDN·런타임 요청 0): SheetJS CE 0.20.3(Apache-2.0), mammoth 1.13.1(BSD-2-Clause) -->
+  <script src="vendor/xlsx/xlsx.full.min.js"></script>
+  <script src="vendor/mammoth/mammoth.browser.min.js"></script>
+  <!-- Phase 3: JSZip 3.10.1(MIT 선택) + docx-preview 0.4.1(Apache-2.0) — Word A4 페이지 보기용 (로컬 번들) -->
+  <script src="vendor/jszip/jszip.min.js"></script>
+  <script src="vendor/docx-preview/docx-preview.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="바로뷰 PeekAll 마스코트">
+  <defs>
+    <linearGradient id="mf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7C97FF"/><stop offset="1" stop-color="#5570F0"/>
+    </linearGradient>
+    <linearGradient id="mb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4E66E0"/><stop offset="1" stop-color="#4056C9"/>
+    </linearGradient>
+    <linearGradient id="ib" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8FA6FF"/><stop offset="1" stop-color="#4F63E6"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="100" cy="170" rx="58" ry="7" fill="#2B2D42" opacity="0.08"/>
+  <rect x="32" y="54" width="68" height="36" rx="11" fill="url(#mb)"/>
+  <rect x="32" y="72" width="136" height="92" rx="16" fill="url(#mb)"/>
+  <g transform="rotate(-3 104 88)">
+    <rect x="64" y="24" width="80" height="126" rx="11" fill="#FFFFFF" stroke="#D8DFF7" stroke-width="2"/>
+    <path d="M122 24 h11 a11 11 0 0 1 11 11 v11 z" fill="#E3EAFF"/>
+    <circle cx="88" cy="70" r="5.5" fill="#2B2D42"/>
+    <circle cx="120" cy="70" r="5.5" fill="#2B2D42"/>
+    <circle cx="86.3" cy="68" r="1.9" fill="#FFFFFF"/>
+    <circle cx="118.3" cy="68" r="1.9" fill="#FFFFFF"/>
+    <circle cx="74" cy="84" r="7" fill="#FFB4A8" opacity="0.8"/>
+    <circle cx="134" cy="84" r="7" fill="#FFB4A8" opacity="0.8"/>
+    <path d="M89 85 Q104 99 119 85" fill="none" stroke="#2B2D42" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <rect x="32" y="104" width="136" height="60" rx="16" fill="url(#mf)"/>
+  <path d="M46 108 H154" stroke="#FFFFFF" opacity="0.28" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="72" cy="110" r="9" fill="#FFFFFF" stroke="#D8DFF7" stroke-width="2"/>
+  <circle cx="136" cy="110" r="9" fill="#FFFFFF" stroke="#D8DFF7" stroke-width="2"/>
+  <path d="M162 44 l3 8 8 3 -8 3 -3 8 -3-8-8-3 8-3z" fill="#FFB35C"/>
+  <path d="M36 40 l2 5 5 2 -5 2 -2 5 -2-5-5-2 5-2z" fill="#4ECFB0"/>
+</svg>
