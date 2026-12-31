@@ -3,7 +3,7 @@
 Offline all-in-one document viewer: open PDF, Word, Hangul (.hwp/.hwpx), Excel, PowerPoint,
 .ai (PDF-compatible), images and text in one second — 100% on your device.
 
-This repository is the **hosted web app**: https://leehyunmo78-dotcom.github.io/peekall-app/
+This is the **hosted web app**: https://leehyunmo78-dotcom.github.io/momoandgood-images/peekall-app/
 
 ## Activation (first time only)
 
@@ -15,7 +15,7 @@ of PeekAll on Gumroad (receipt email · Gumroad Library → PeekAll · license-k
 3. Add to Home Screen (iPhone/iPad) or Install (desktop). After this first check the app
    works **100% offline** and never asks again. Documents are opened locally and never uploaded.
 
-**Android:** the `PeekAll_v3.5.1_Offline.apk` included in the purchase needs **no license key**
+**Android:** the `PeekAll_v3.5.1_Offline_Android.apk` included in the purchase needs **no license key**
 (zero INTERNET permission).
 
 ## Honest notes
