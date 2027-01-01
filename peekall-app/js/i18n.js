@@ -44,7 +44,7 @@ const KO = {
   'sample.zip.title': 'ZIP 압축 파일',
   'sample.zip.sub': '목록 · 안전 미리보기',
 
-  formatsTitle: '지원 형식 (Phase 3.5.1)',
+  formatsTitle: '지원 형식 (Phase 3.5.2)',
   notYet: '아직 지원하지 않아요 — EPUB · RTF · ODT/ODS/ODP, 구형 .doc/.ppt (지원 계획 없음)',
   notYetShort: 'EPUB·RTF·구형 .doc/.ppt는 아직 지원하지 않아요',
 
@@ -55,7 +55,7 @@ const KO = {
   recentCleared: '최근 기록을 지웠습니다',
   recentJustNow: '방금',
 
-  footLine: '바로뷰(PeekAll) Phase 3.5.1 · v3.5.1 · 100% 로컬 처리 · 서버 없음',
+  footLine: '바로뷰(PeekAll) Phase 3.5.2 · v3.5.2 · 100% 로컬 처리 · 서버 없음',
 
   /* 뷰어 공통 */
   backBtn: '파일 목록으로',
@@ -326,8 +326,8 @@ const KO = {
 
   /* 정보 · 라이선스 시트 */
   infoTitle: '정보 · 라이선스',
-  // 버전 이력: v3.3.0 '바로뷰(PeekAll) · Phase 3.3 · v3.3.0' · 'PeekAll (바로뷰) · Phase 3.3 · v3.3.0' → Phase 3.4 · v3.4.0 → Phase 3.5 · v3.5.0 → Phase 3.5.1 · v3.5.1
-  aboutVersion: '바로뷰(PeekAll) · Phase 3.5.1 · v3.5.1 · 2027-01-01',
+  // 버전 이력: v3.3.0 '바로뷰(PeekAll) · Phase 3.3 · v3.3.0' · 'PeekAll (바로뷰) · Phase 3.3 · v3.3.0' → Phase 3.4 · v3.4.0 → Phase 3.5 · v3.5.0 → Phase 3.5.1 · v3.5.1 → Phase 3.5.2 · v3.5.2
+  aboutVersion: '바로뷰(PeekAll) · Phase 3.5.2 · v3.5.2 · 2027-01-01',
   secPrivacy: '개인정보와 보안',
   privacy1: '파일은 브라우저 메모리에서만 처리돼요. 서버·클라우드로 보내지 않고, 외부 연결 자체를 CSP(connect-src \'none\')로 차단합니다.',
   privacy2: '로그인 · 광고 · 분석 도구 · 인앱 결제가 없어요.',
@@ -489,7 +489,7 @@ const EN = {
   'sample.zip.title': 'ZIP archive',
   'sample.zip.sub': 'list · safe preview',
 
-  formatsTitle: 'Supported formats (Phase 3.5.1)',
+  formatsTitle: 'Supported formats (Phase 3.5.2)',
   notYet: 'Not supported yet — EPUB · RTF · ODT/ODS/ODP, legacy .doc/.ppt (not planned)',
   notYetShort: 'EPUB, RTF and legacy .doc/.ppt are not supported yet',
 
@@ -500,7 +500,7 @@ const EN = {
   recentCleared: 'Recent history cleared',
   recentJustNow: 'just now',
 
-  footLine: 'PeekAll (바로뷰) Phase 3.5.1 · v3.5.1 · 100% local processing · no server',
+  footLine: 'PeekAll (바로뷰) Phase 3.5.2 · v3.5.2 · 100% local processing · no server',
 
   backBtn: 'Back to files',
   backBtnShort: 'Back',
@@ -754,7 +754,7 @@ const EN = {
   errorCodeLabel: 'Error code',
 
   infoTitle: 'About & Licenses',
-  aboutVersion: 'PeekAll (바로뷰) · Phase 3.5.1 · v3.5.1 · 2027-01-01',
+  aboutVersion: 'PeekAll (바로뷰) · Phase 3.5.2 · v3.5.2 · 2027-01-01',
   secPrivacy: 'Privacy & security',
   privacy1: "Files are processed only in browser memory. Nothing is sent to a server or cloud; outbound connections are blocked by CSP (connect-src 'none').",
   privacy2: 'No login, ads, analytics, or in-app payments.',

@@ -984,8 +984,12 @@ mark { background: #FFE38A; color: inherit; border-radius: 4px; padding: 0 2px; 
 .pdf-page-total { font-size: 13px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
 .pdf-zoom-pct { font-size: 12.5px; font-weight: 700; color: var(--ink-2); min-width: 46px; text-align: center; }
 .pdf-scroll { overflow: auto; max-height: 66vh; border-radius: 16px; border: 1px solid var(--border); background: var(--surface-2); padding: 14px; }
-.pdf-stage { display: flex; justify-content: center; min-height: 200px; }
-.pdf-canvas { display: block; border-radius: 4px; box-shadow: 0 4px 18px rgba(15, 23, 42, 0.16); background: #FFFFFF; max-width: none; }
+/* v3.5.2: 스크롤 상자 안의 flex 가운데 정렬은 내용이 컨테이너보다 넓어지면 왼쪽 반쪽을 음수 좌표로 밀어
+   scrollLeft = 0 에서도 왼쪽이 잘린다(실기기 251% 제보). → block + canvas margin: 0 auto:
+   좁을 때는 가운데 정렬, 넓을 때는 왼쪽 끝(0)부터 오른쪽으로만 넘쳐 scrollLeft 0~max로 전체를 볼 수 있다.
+   (margin: 0 auto 는 구형 Android WebView 에서도 100% 동작 — justify-content: safe center 비의존) */
+.pdf-stage { display: block; min-height: 200px; }
+.pdf-canvas { display: block; margin: 0 auto; border-radius: 4px; box-shadow: 0 4px 18px rgba(15, 23, 42, 0.16); background: #FFFFFF; max-width: none; }
 .pdf-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 240px; color: var(--muted); font-size: 14px; }
 .spinner { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--border); border-top-color: var(--primary); animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -1488,7 +1492,9 @@ body.in-viewer .icon-btn svg { width: 15px; height: 15px; }
 }
 
 /* ---- 이미지 스테이지: 100%에선 고정(기본 커서), 확대 시 스크롤바·마우스 잡아끌기로 이동 ---- */
-.img-stage { overflow: auto; display: block; touch-action: pan-x pan-y; cursor: default; }
+/* v3.5.2: 기본 규칙의 place-items: center(justify-items: center)가 컨테이너보다 넓어진 캔버스까지 가운데 정렬해
+   왼쪽을 음수 좌표로 밀었다 → normal 로 해제(좁을 때의 가운데 정렬은 .img-canvas 의 grid place-items 가 그대로 담당) */
+.img-stage { overflow: auto; display: block; place-items: normal; justify-items: normal; touch-action: pan-x pan-y; cursor: default; }
 .img-canvas { min-width: 100%; min-height: 100%; display: grid; place-items: center; }
 .img-stage.zoomed { cursor: grab; }
 .img-stage.panning { cursor: grabbing; }
@@ -1757,8 +1763,9 @@ body.immersive .immersive-hud {
   width: 100%; overflow: auto; padding: 10px 0; text-align: center;
   background: var(--surface-2); border-radius: 14px; border: 1px solid var(--border);
 }
+/* v3.5.2: inline-block + text-align:center 를 block + margin: 0 auto 로 통일 — 확대해 컨테이너보다 넓어져도 왼쪽이 잘리지 않는다 */
 .hwp-prv-img {
-  max-width: 100%; height: auto; display: inline-block; background: #FFFFFF;
+  max-width: 100%; height: auto; display: block; margin: 0 auto; background: #FFFFFF;
   border-radius: 8px; box-shadow: 0 2px 12px rgba(20, 24, 48, 0.16);
 }
 
