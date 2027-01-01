@@ -30,6 +30,18 @@ html.peekall-locked body { overflow: hidden !important; }
 .pk-gate h1 { margin: 0 0 8px; font-family: "Jua", var(--font); font-weight: 400; font-size: 32px; letter-spacing: -.3px; line-height: 1.15; }
 .pk-gate-lead { margin: 0 0 18px; font-size: 15px; line-height: 1.55; color: #4A5269; }
 .pk-gate-lead b { color: #1F2437; font-weight: 700; }
+.pk-gate-benefit {
+  display: flex; align-items: flex-start; gap: 8px;
+  margin: -6px 0 18px; padding: 10px 12px;
+  background: #E7F5EF; border: 1px solid #BFE5D5; border-radius: 12px;
+  color: #0F5B44; font-size: 14px; font-weight: 600; line-height: 1.45;
+}
+.pk-gate-benefit b { color: #0F5B44; font-weight: 800; }
+.pk-gate-benefit-ic {
+  flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%;
+  background: #147C5C; color: #fff; font-size: 12px; font-weight: 700;
+  line-height: 20px; text-align: center;
+}
 .pk-gate-label { display: block; font-size: 13px; font-weight: 700; color: #4254D2; margin-bottom: 6px; letter-spacing: .2px; }
 .pk-gate-row { display: flex; gap: 8px; }
 .pk-gate-input {

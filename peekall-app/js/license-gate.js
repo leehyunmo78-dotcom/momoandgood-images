@@ -3,9 +3,14 @@
  * - Loaded synchronously in <head> BEFORE the app paints. If this device was already
  *   activated, the gate is never shown (the app works 100% offline, no network call).
  * - Otherwise one input appears: [Paste License Key] + [Activate].
- * - Activation calls Gumroad's license verify API exactly once
- *   (product_id + license_key + increment_uses_count=true).
- * - On success the key is stored in localStorage and the gate never asks again.
+ * - One license = up to 2 devices (MAX_DEVICES). Activation checks Gumroad's license
+ *   verify API in two steps:
+ *     1) increment_uses_count=false — read the current "uses" count and confirm the
+ *        purchase is not refunded / chargebacked / disputed.
+ *     2) only when uses < 2 — increment_uses_count=true to spend one device slot.
+ *   When uses >= 2 we stop here (no increment) and tell the buyer kindly.
+ * - On success the key is stored in localStorage and the gate never asks again, so
+ *   simply reopening the app on the same browser uses no extra slot.
  *   Documents are never uploaded — the file never leaves the device.
  */
 (function () {
@@ -14,6 +19,7 @@
   var PRODUCT_ID = 'GWLm0wd04ivhCmqBmpI6sw=='; /* PeekAll — Gumroad product ID (license key block) */
   var VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
   var STORE_KEY = 'peekall_license_v1';
+  var MAX_DEVICES = 2; /* one license = up to 2 devices (e.g. phone + tablet/PC) */
   var KEY_RE = /^[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}$/;
 
   function readLicense() {
@@ -61,6 +67,7 @@
       '</div>' +
       '<h1 id="pkGateTitle">Activate PeekAll</h1>' +
       '<p class="pk-gate-lead">Paste the <b>License Key</b> from your Gumroad receipt. This is a one-time check — after activation PeekAll opens <b>100% offline</b> and never asks again.</p>' +
+      '<p class="pk-gate-benefit"><span class="pk-gate-benefit-ic" aria-hidden="true">✓</span><span>Use on <b>up to 2 devices</b> with 1 license (e.g. phone + tablet/PC)</span></p>' +
       '<label class="pk-gate-label" for="pkKeyInput">LICENSE KEY</label>' +
       '<div class="pk-gate-row">' +
         '<input id="pkKeyInput" class="pk-gate-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" aria-describedby="pkGateMsg">' +
@@ -75,7 +82,7 @@
           '<li>Lost the email? Enter the email you used at checkout at <a href="https://gumroad.com/license-key-lookup" target="_blank" rel="noopener">gumroad.com/license-key-lookup</a> and Gumroad will email your receipt with the key.</li>' +
         '</ol>' +
       '</details>' +
-      '<p class="pk-gate-foot">Using the Android app? The included <b>PeekAll_v3.5.2_Offline_Android.apk</b> needs no license key — just install it and open your documents.</p>' +
+      '<p class="pk-gate-foot">One license works on <b>up to 2 devices</b>. Clearing browser data or using a new device counts as a new activation — if you need help, just reply to your Gumroad receipt.<br>Using the Android app? The included <b>PeekAll_v3.5.2_Offline_Android.apk</b> needs no license key — just install it and open your documents.</p>' +
     '</div>';
 
   function mountGate() {
@@ -121,41 +128,77 @@
       setBusy(true);
       msg('Checking your license…', 'info');
 
-      var body = new URLSearchParams();
-      body.set('product_id', PRODUCT_ID);
-      body.set('license_key', key);
-      body.set('increment_uses_count', 'true');
-
-      fetch(VERIFY_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
-        body: body.toString()
-      }).then(function (res) {
-        return res.json().catch(function () { return null; }).then(function (data) {
-          return { res: res, data: data };
+      function postVerify(increment) {
+        var body = new URLSearchParams();
+        body.set('product_id', PRODUCT_ID);
+        body.set('license_key', key);
+        body.set('increment_uses_count', increment ? 'true' : 'false');
+        return fetch(VERIFY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
+          body: body.toString()
+        }).then(function (res) {
+          return res.json().catch(function () { return null; }).then(function (data) {
+            return { res: res, data: data };
+          });
         });
-      }).then(function (r) {
+      }
+
+      function toCount(v) {
+        var n = typeof v === 'number' ? v : parseInt(v, 10);
+        return isNaN(n) ? null : n;
+      }
+
+      function failMessage(r) {
         var res = r.res, data = r.data;
-        if (res.ok && data && data.success) {
-          var p = data.purchase || {};
-          if (p.refunded || p.chargebacked || p.disputed) {
-            msg('This purchase was refunded, so the license is no longer active. Please buy PeekAll again or reply to your Gumroad receipt if you think this is a mistake.', 'err');
-            return;
-          }
-          var saved = storeLicense(key, p);
-          msg('✓ Activated! Opening PeekAll…', 'ok');
-          if (!saved) {
-            /* storage blocked (private mode): still let this session through */
-            msg('✓ Activated for this session. (Your browser blocked local storage, so you may need to paste the key again next time.)', 'ok');
-          }
-          setTimeout(unlock, 650);
-        } else if (res.status === 404 || (data && data.success === false)) {
+        if (res.status === 404 || (data && data.success === false)) {
           msg('That license key doesn’t match this product. Please copy the whole key again from your Gumroad receipt — or use gumroad.com/license-key-lookup to have your receipt emailed to you.', 'err');
         } else if (res.status === 429) {
           msg('Too many attempts right now. Please wait a minute and tap Activate again.', 'err');
         } else {
           msg('The license server answered ' + res.status + '. Please try again in a moment.', 'err');
         }
+      }
+
+      function inactivePurchase(p) {
+        if (p && (p.refunded || p.chargebacked || p.disputed)) {
+          msg('This purchase was refunded, so the license is no longer active. Please buy PeekAll again or reply to your Gumroad receipt if you think this is a mistake.', 'err');
+          return true;
+        }
+        return false;
+      }
+
+      function maxDevicesReached() {
+        msg('This license key has already been activated on 2 devices (maximum reached). Please contact support if you replaced a device. (Just reply to your Gumroad receipt and we’ll reset it for you.)', 'err');
+      }
+
+      /* Step 1 — read-only check: is this key valid, active, and below the 2-device limit? */
+      postVerify(false).then(function (r) {
+        var res = r.res, data = r.data;
+        if (!(res.ok && data && data.success)) { failMessage(r); return; }
+        var p = data.purchase || {};
+        if (inactivePurchase(p)) return;
+        var used = toCount(data.uses);
+        if (used !== null && used >= MAX_DEVICES) { maxDevicesReached(); return; }
+
+        /* Step 2 — uses < 2: spend one device slot on this device */
+        return postVerify(true).then(function (r2) {
+          var res2 = r2.res, data2 = r2.data;
+          if (!(res2.ok && data2 && data2.success)) { failMessage(r2); return; }
+          var p2 = data2.purchase || {};
+          if (inactivePurchase(p2)) return;
+          var nowUsed = toCount(data2.uses);
+          if (nowUsed !== null && nowUsed > MAX_DEVICES) { maxDevicesReached(); return; }
+          var saved = storeLicense(key, p2);
+          var deviceLabel = (nowUsed !== null && nowUsed > 0) ? (' (device ' + nowUsed + ' of ' + MAX_DEVICES + ')') : '';
+          if (saved) {
+            msg('✓ Activated on this device' + deviceLabel + '! Opening PeekAll…', 'ok');
+          } else {
+            /* storage blocked (private mode): still let this session through */
+            msg('✓ Activated for this session' + deviceLabel + '. (Your browser blocked local storage, so you may need to paste the key again next time.)', 'ok');
+          }
+          setTimeout(unlock, 650);
+        });
       }).catch(function () {
         msg('Couldn’t reach the license server. Please check your internet connection and tap Activate again. (Internet is only needed for this first activation.)', 'err');
       }).then(function () {
