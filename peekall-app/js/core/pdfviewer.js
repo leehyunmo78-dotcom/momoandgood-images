@@ -249,6 +249,79 @@ export class PdfSession {
     }
   }
 
+  /**
+   * v3.6.0 — 전체 페이지 텍스트 추출 (TXT 저장용). 100% 로컬 · pdf.js getTextContent()만 사용.
+   * 안전 상한: 앞 200쪽 · 200만 자 (초과 시 truncated=true 를 정직하게 돌려준다).
+   */
+  async extractText({ maxPages = 200, maxChars = 2_000_000 } = {}) {
+    if (this.destroyed || !this.doc) return { text: '', pages: 0, totalPages: 0, truncated: false, chars: 0 };
+    const total = this.numPages || 0;
+    const upto = Math.min(total, Math.max(1, maxPages));
+    let out = '';
+    let pages = 0;
+    let truncated = false;
+    for (let n = 1; n <= upto; n++) {
+      let page;
+      try { page = await this.doc.getPage(n); } catch (_) { continue; }
+      let tc;
+      try { tc = await page.getTextContent(); } catch (_) { tc = null; }
+      const items = (tc && Array.isArray(tc.items)) ? tc.items : [];
+      let pageText = '';
+      let prev = null;
+      for (const it of items) {
+        if (!it) continue;
+        if (prev && Array.isArray(prev.transform) && Array.isArray(it.transform) && typeof it.str === 'string' && it.str !== '') {
+          const sameLine = Math.abs(prev.transform[5] - it.transform[5]) < 2;
+          if (sameLine && prev.str) {
+            // pdf.js width 는 transform 과 같은 사용자 좌표계(point) 단위
+            const prevEnd = prev.transform[4] + (Number(prev.width) || 0);
+            const gap = it.transform[4] - prevEnd;
+            if (gap > 2 && !/\s$/.test(pageText) && !/^\s/.test(it.str)) pageText += ' ';
+          }
+        }
+        if (typeof it.str === 'string') pageText += it.str;
+        if (it.hasEOL) pageText += '\n';
+        prev = it;
+      }
+      pageText = pageText.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      if (pageText) { out += (out ? '\n\n' : '') + pageText; pages++; }
+      if (out.length >= maxChars) { out = out.slice(0, maxChars); truncated = true; break; }
+    }
+    if (upto < total) truncated = true;
+    return { text: out, pages, totalPages: total, truncated, chars: out.length };
+  }
+
+  /**
+   * v3.6.0 — 지정 쪽을 선명한 이미지(PNG/JPEG 저장)용 캔버스로 렌더. 화면 캔버스는 건드리지 않는다.
+   * 배율 기본 2배(scale=2), 면적 상한(기본 3,000만 화소)을 넘으면 비율을 유지하며 낮춘다.
+   */
+  async renderPageForImage(pageNum, targetScale = 2, maxArea = 30_000_000) {
+    if (this.destroyed || !this.doc) return null;
+    const n = Math.max(1, Math.min(this.numPages || 1, Math.floor(Number(pageNum) || 1)));
+    let page;
+    try { page = await this.doc.getPage(n); } catch (_) { return null; }
+    const base = page.getViewport({ scale: 1 });
+    let scale = Math.min(4, Math.max(0.5, Number(targetScale) || 2));
+    let viewport = page.getViewport({ scale });
+    if (maxArea && viewport.width * viewport.height > maxArea) {
+      scale *= Math.sqrt(maxArea / (viewport.width * viewport.height));
+      viewport = page.getViewport({ scale });
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.floor(viewport.width));
+    canvas.height = Math.max(1, Math.floor(viewport.height));
+    const ctx = canvas.getContext('2d', { alpha: false });
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    try {
+      await page.render({ canvasContext: ctx, viewport }).promise;
+    } catch (_) {
+      canvas.width = 0; canvas.height = 0;
+      return null;
+    }
+    return canvas;
+  }
+
   destroy() {
     this.destroyed = true;
     this.renderToken++;

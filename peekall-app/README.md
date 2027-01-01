@@ -15,7 +15,7 @@ of PeekAll on Gumroad (receipt email · Gumroad Library → PeekAll · license-k
 3. Add to Home Screen (iPhone/iPad) or Install (desktop). After this first check the app
    works **100% offline** and never asks again. Documents are opened locally and never uploaded.
 
-**Android:** the `PeekAll_v3.5.2_Offline_Android.apk` included in the purchase needs **no license key**
+**Android:** the `PeekAll_v3.6.0_Offline_Android.apk` included in the purchase needs **no license key**
 (zero INTERNET permission).
 
 ## Honest notes

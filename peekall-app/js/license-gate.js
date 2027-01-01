@@ -82,7 +82,7 @@
           '<li>Lost the email? Enter the email you used at checkout at <a href="https://gumroad.com/license-key-lookup" target="_blank" rel="noopener">gumroad.com/license-key-lookup</a> and Gumroad will email your receipt with the key.</li>' +
         '</ol>' +
       '</details>' +
-      '<p class="pk-gate-foot">One license works on <b>up to 2 devices</b>. Clearing browser data or using a new device counts as a new activation — if you need help, just reply to your Gumroad receipt.<br>Using the Android app? The included <b>PeekAll_v3.5.2_Offline_Android.apk</b> needs no license key — just install it and open your documents.</p>' +
+      '<p class="pk-gate-foot">One license works on <b>up to 2 devices</b>. Clearing browser data or using a new device counts as a new activation — if you need help, just reply to your Gumroad receipt.<br>Using the Android app? The included <b>PeekAll_v3.6.0_Offline_Android.apk</b> needs no license key — just install it and open your documents.</p>' +
     '</div>';
 
   function mountGate() {

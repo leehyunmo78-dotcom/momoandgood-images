@@ -12,7 +12,7 @@ import { parseDelimited, padRows } from './core/csv.js';
 import { parseSubtitles, serializeSrt, serializeVtt, stripCueTags, formatTimestamp, parseTimestamp } from './core/srt.js';
 import {
   formatJson, tokenizeJson, parseXml, prettyXml, tokenizeMarkup, tokenizeYaml,
-  yamlBasicCheck, findDoctypeOrEntity,
+  yamlBasicCheck, findDoctypeOrEntity, jsonToCsv,
 } from './core/textformat.js';
 import { renderMarkdown, sanitizeHtmlFragment } from './core/markdown.js';
 import { classify, mimeForExt, TEXT_EXT_KIND } from './core/filetype.js';
@@ -25,6 +25,11 @@ import { parseHwp } from './core/hwp.js';
 import { buildHwpLayout, HWPUNIT_PER_PT } from './core/hwplayout.js';
 import { renderDocxPage } from './core/docxpage.js';
 import { LICENSES, THIRD_PARTY_COMPONENTS } from './licenses.js';
+import {
+  EXPORT_LIMITS, sanitizeSheetName, rowsToXlsxBytes, delimitedToRows, sheetRowsToCsvBytes, cleanXlsxCopy,
+  htmlToPlainTextBlocks, blocksToText, pptxToText, xlsxToText, imageDocToBlob, canvasElementToBlob,
+  buildImageDataUrlMap, captureElementToBlob, bytesToDataUrl, safeFileBaseName, safeSheetFilePart,
+} from './core/exports.js';
 
 /* ============================== i18n ============================== */
 let lang = detectLang();
@@ -67,6 +72,7 @@ const ICON_DEFS = {
   image: [['rect', 4, 5, 16, 14, 2], ['circle', 8.5, 9.5, 1.5], ['path', 'M4 17l5-5 4 4 3-3 4 4']],
   sliders: [['path', 'M4 7h10'], ['path', 'M18 7h2'], ['circle', 16, 7, 2], ['path', 'M4 17h2'], ['path', 'M10 17h10'], ['circle', 8, 17, 2]],
   shield: [['path', 'M12 3l7 3v5c0 4.4-2.9 8.2-7 10-4.1-1.8-7-5.6-7-10V6z'], ['path', 'M9 12l2 2 4-4.5']],
+  sheet: [['rect', 4, 3.5, 16, 17, 2], ['path', 'M4 8.5h16'], ['path', 'M9 8.5v12'], ['path', 'M9 13h11'], ['path', 'M9 17h11']],
 };
 
 function icon(name, size = 20) {
@@ -3026,6 +3032,255 @@ function menuItem(iconName, title, desc, onClick, id = null) {
   );
 }
 
+/* ---------- v3.6.0: 더 많은 형식으로 저장 (TXT · CSV · XLSX · PNG · JPEG) ---------- */
+const EXTRA_EXPORT_LABEL = { txt: 'TXT', csv: 'CSV', xlsx: 'XLSX', png: 'PNG', jpeg: 'JPEG' };
+const EXTRA_EXPORT_ICON = { txt: 'fileText', csv: 'table', xlsx: 'sheet', png: 'image', jpeg: 'image' };
+
+/** 지금 문서에서 쓸 수 있는 추가 저장 형식 목록 */
+function extraExportsFor(doc) {
+  const out = [];
+  if (!doc) return out;
+  const k = doc.kind;
+  if (['pdf', 'docx', 'hwp', 'hwpx', 'pptx', 'xlsx'].includes(k)) out.push('txt');
+  if (k === 'xlsx') out.push('csv');
+  if (['csv', 'tsv', 'json', 'xlsx'].includes(k)) out.push('xlsx');
+  if (['image', 'pdf', 'docx', 'hwp', 'hwpx', 'pptx'].includes(k)) out.push('png', 'jpeg');
+  return out;
+}
+
+/** 형식별 설명 문구 키 (문서 종류에 따라 다르게 안내) */
+function extraExportDescKey(doc, fmt) {
+  const k = doc.kind;
+  if (fmt === 'txt') return k === 'pdf' ? 'extra.txt.desc.pdf' : k === 'xlsx' ? 'extra.txt.desc.xlsx' : 'extra.txt.desc.office';
+  if (fmt === 'csv') return 'extra.csv.desc';
+  if (fmt === 'xlsx') return k === 'xlsx' ? 'extra.xlsx.desc.clean' : 'extra.xlsx.desc.convert';
+  const group = k === 'image' ? 'image' : k === 'pdf' ? 'pdf' : 'office';
+  return fmt === 'jpeg' ? `extra.jpeg.desc.${group}` : `extra.png.desc.${group}`;
+}
+
+function buildExtraExportSection(doc) {
+  const fmts = extraExportsFor(doc);
+  if (!fmts.length) return null;
+  const grid = el('div', { class: 'export-grid', attrs: { id: 'exportExtraGrid', role: 'group', 'aria-label': t('sheetExtraTitle') } });
+  for (const f of fmts) {
+    grid.append(el('button', {
+      class: 'export-chip',
+      attrs: { type: 'button', id: `export-${f}`, 'data-export': f },
+      on: { click: () => { closeSheet(); doExtraExport(doc, f); } },
+    },
+      el('span', { class: 'export-chip-ico' }, icon(EXTRA_EXPORT_ICON[f] || 'file', 18)),
+      el('span', { class: 'export-chip-text' },
+        el('span', { class: 'export-chip-name', text: EXTRA_EXPORT_LABEL[f] }),
+        el('span', { class: 'export-chip-desc', text: t(extraExportDescKey(doc, f)) })
+      )
+    ));
+  }
+  return el('section', { attrs: { id: 'exportExtraSection' } },
+    el('h3', { class: 'sheet-section-title', text: t('sheetExtraTitle') }),
+    el('p', { class: 'sheet-section-sub', text: t('sheetExtraSub') }),
+    grid
+  );
+}
+
+let extraExportBusy = false;
+
+function xlsxMime() {
+  return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+}
+
+async function doExtraExport(doc, fmt) {
+  if (extraExportBusy) return;
+  extraExportBusy = true;
+  try {
+    if (!checkCueDraftsBeforeSave(doc)) return;
+    const base = safeFileBaseName(doc.name || 'document');
+    let res = null;
+    if (fmt === 'txt') res = await exportTxtResult(doc, base);
+    else if (fmt === 'csv') res = exportCsvResult(doc, base);
+    else if (fmt === 'xlsx') res = exportXlsxResult(doc, base);
+    else if (fmt === 'png' || fmt === 'jpeg') res = await exportPictureResult(doc, base, fmt);
+    if (!res) return;
+    if (!res.ok) {
+      toast(t('toastConvertFail', { msg: t(res.messageKey, res.params || {}) }));
+      return;
+    }
+    downloadFile(sanitizeFilename(res.filename), res.blob);
+    toast(t('toastExported', { name: res.filename }));
+  } catch (e) {
+    toast(t('toastConvertFail', { msg: t('convFail.unknown') }));
+  } finally {
+    extraExportBusy = false;
+  }
+}
+
+/* ---- TXT: 본문 글자만 추출 (PDF · DOCX · HWP · HWPX · PPTX · XLSX) ---- */
+async function extraTxtText(doc) {
+  const k = doc.kind;
+  if (k === 'pdf') {
+    if (!doc.pdfSess || !doc.pdfSess.doc) return { ok: false, messageKey: 'extraFail.pdfNotReady' };
+    let r;
+    try {
+      r = await doc.pdfSess.extractText({ maxPages: EXPORT_LIMITS.PDF_TEXT_MAX_PAGES, maxChars: EXPORT_LIMITS.PDF_TEXT_MAX_CHARS });
+    } catch (_) {
+      return { ok: false, messageKey: 'extraFail.pdfText' };
+    }
+    let text = (r && r.text) || '';
+    if (!text.trim()) return { ok: false, messageKey: 'extraFail.pdfNoText' };
+    if (r.truncated) {
+      text += '\n\n' + t('extraTxtTruncNote', { shown: Math.min(r.totalPages || 0, EXPORT_LIMITS.PDF_TEXT_MAX_PAGES), total: r.totalPages || 0 });
+    }
+    return { ok: true, text };
+  }
+  if (k === 'docx') {
+    const text = htmlToPlainTextBlocks(doc.office && doc.office.html);
+    return text.trim() ? { ok: true, text } : { ok: false, messageKey: 'extraFail.noText' };
+  }
+  if (k === 'hwp' || k === 'hwpx') {
+    const text = blocksToText(doc.office && doc.office.blocks);
+    return text.trim() ? { ok: true, text } : { ok: false, messageKey: 'extraFail.noText' };
+  }
+  if (k === 'pptx') {
+    const text = pptxToText(doc.office, { slide: t('extraSlideWord'), notes: t('extraNotesWord') });
+    return text.trim() ? { ok: true, text } : { ok: false, messageKey: 'extraFail.noText' };
+  }
+  if (k === 'xlsx') {
+    const text = xlsxToText(doc.office);
+    return text.trim() ? { ok: true, text } : { ok: false, messageKey: 'extraFail.noText' };
+  }
+  return { ok: false, messageKey: 'convFail.unsupported' };
+}
+
+async function exportTxtResult(doc, base) {
+  const r = await extraTxtText(doc);
+  if (!r.ok) return r;
+  const text = r.text.endsWith('\n') ? r.text : r.text + '\n';
+  return { ok: true, filename: `${base}.txt`, blob: new Blob([text], { type: 'text/plain;charset=utf-8' }) };
+}
+
+/* ---- CSV: XLSX 현재 시트 → RFC 4180 · UTF-8 BOM · 수식 주입 방지 ---- */
+function exportCsvResult(doc, base) {
+  const sheets = (doc.office && doc.office.sheets) || [];
+  if (!sheets.length) return { ok: false, messageKey: 'convFail.empty' };
+  const idx = Math.min(Math.max(0, doc.ui.activeSheet || 0), sheets.length - 1);
+  const sh = sheets[idx];
+  if (!sh || !Array.isArray(sh.rows) || !sh.rows.length) return { ok: false, messageKey: 'convFail.empty' };
+  const bytes = sheetRowsToCsvBytes(sh.rows);
+  const fname = sheets.length > 1 ? `${base}_${safeSheetFilePart(sh.name)}.csv` : `${base}.csv`;
+  return { ok: true, filename: fname, blob: new Blob([bytes], { type: 'text/csv;charset=utf-8' }) };
+}
+
+/* ---- XLSX: CSV/TSV/JSON → 엑셀 통합문서 · XLSX/XLSM/XLS → 매크로 제거 깨끗한 사본 ---- */
+function exportXlsxResult(doc, base) {
+  const k = doc.kind;
+  if (k === 'xlsx') {
+    const bytes = cleanXlsxCopy(doc.bytes);
+    return { ok: true, filename: `${base}.xlsx`, blob: new Blob([bytes], { type: xlsxMime() }) };
+  }
+  let rows = null;
+  if (k === 'csv' || k === 'tsv') {
+    rows = delimitedToRows(currentText(doc), k === 'tsv' ? '\t' : ',');
+    if (!rows.length) return { ok: false, messageKey: 'convFail.empty' };
+  } else if (k === 'json') {
+    const r = jsonToCsv(currentText(doc));
+    if (!r.ok) {
+      const key = r.reason === 'invalid-json' ? 'convFail.jsonInvalid' : `convFail.jsonCsv.${r.reason}`;
+      return { ok: false, messageKey: key, params: { line: '', column: '' } };
+    }
+    rows = delimitedToRows(r.csv, ',');
+    if (!rows.length) return { ok: false, messageKey: 'convFail.empty' };
+  } else {
+    return { ok: false, messageKey: 'convFail.unsupported' };
+  }
+  const bytes = rowsToXlsxBytes(rows, sanitizeSheetName(base));
+  return { ok: true, filename: `${base}.xlsx`, blob: new Blob([bytes], { type: xlsxMime() }) };
+}
+
+/* ---- PNG / JPEG: 이미지 변환 · PDF 현재 쪽 · DOCX/HWP/HWPX/PPTX 현재 화면 캡처 ---- */
+const CAPTURE_EXTRA_CSS = '\n.print-capture-wrap, .print-capture-wrap .office-preview, .print-capture-wrap .docx-preview, .print-capture-wrap .hwp-preview, .print-capture-wrap .hwpx-preview, .print-capture-wrap .pptx-view { max-height: none !important; overflow: visible !important; }\n.print-capture-wrap .table-scroll { overflow: visible !important; max-height: none !important; }\n';
+
+async function captureDocView(doc, fmt) {
+  const kind = doc.kind;
+  const imageMap = buildImageDataUrlMap(doc.office);
+  if (kind === 'docx') {
+    if (doc.ui.docxTab === 'page' && !doc.ui.docxFallback && doc._docxPage && doc._docxPage.bodyHost && doc._docxPage.bodyHost.isConnected) {
+      const wrapper = doc._docxPage.bodyHost.querySelector('.docx-wrapper');
+      const nat = doc._docxNatural;
+      if (wrapper && nat && nat.w && nat.h) {
+        return await captureElementToBlob(wrapper, {
+          format: fmt, width: nat.w, height: nat.h, imageMap,
+          extraCss: CAPTURE_EXTRA_CSS + '.docx-wrapper { background: #FFFFFF !important; padding: 0 !important; display: block !important; } .docx-wrapper > section.docx { box-shadow: none !important; margin: 0 auto 12px !important; } .docx-wrapper > section.docx:last-child { margin-bottom: 0 !important; }',
+        });
+      }
+    }
+    const simple = document.querySelector('#viewViewer .docx-preview');
+    if (simple) return await captureElementToBlob(simple, { format: fmt, imageMap, extraCss: CAPTURE_EXTRA_CSS });
+    return null;
+  }
+  if (kind === 'hwp') {
+    if (doc.ui.hwpTab === 'prvimage') {
+      if (!doc.prvUrl) return null;
+      try {
+        const prvDoc = { image: { url: doc.prvUrl, width: doc.hwpLayout && doc.hwpLayout.prvImage ? doc.hwpLayout.prvImage.width : 0, height: doc.hwpLayout && doc.hwpLayout.prvImage ? doc.hwpLayout.prvImage.height : 0 } };
+        const r = await imageDocToBlob(prvDoc, fmt);
+        return r && r.blob ? { blob: r.blob } : null;
+      } catch (_) { return null; }
+    }
+    if (doc.ui.hwpTab === 'page' && doc._hwpPages && doc._hwpPages.pagesEl && doc._hwpPages.pagesEl.isConnected) {
+      const pagesEl = doc._hwpPages.pagesEl;
+      const first = pagesEl.firstElementChild;
+      const w = Math.max(1, Math.ceil((first && first.offsetWidth) || pagesEl.scrollWidth || 1));
+      const h = Math.max(1, Math.ceil(pagesEl.scrollHeight || 1));
+      return await captureElementToBlob(pagesEl, {
+        format: fmt, width: w, height: h, clearTransform: true, imageMap,
+        extraCss: CAPTURE_EXTRA_CSS + '.hwp-page { box-shadow: none !important; } .hwp-pages { align-items: flex-start !important; }',
+      });
+    }
+    const simple = document.querySelector('#viewViewer .hwp-preview');
+    if (simple) return await captureElementToBlob(simple, { format: fmt, imageMap, extraCss: CAPTURE_EXTRA_CSS });
+    return null;
+  }
+  if (kind === 'hwpx') {
+    const elx = document.querySelector('#viewViewer .hwpx-preview');
+    if (elx) return await captureElementToBlob(elx, { format: fmt, imageMap, extraCss: CAPTURE_EXTRA_CSS });
+    return null;
+  }
+  if (kind === 'pptx') {
+    const elx = document.querySelector('#viewViewer .pptx-view');
+    if (elx) return await captureElementToBlob(elx, { format: fmt, imageMap, extraCss: CAPTURE_EXTRA_CSS });
+    return null;
+  }
+  return null;
+}
+
+async function exportPictureResult(doc, base, fmt) {
+  const k = doc.kind;
+  const ext = fmt === 'jpeg' ? 'jpg' : 'png';
+  if (k === 'image') {
+    try {
+      const r = await imageDocToBlob(doc, fmt);
+      return { ok: true, filename: `${base}.${ext}`, blob: r.blob };
+    } catch (e) {
+      const msg = String((e && e.message) || '');
+      return { ok: false, messageKey: msg === 'img-decode-fail' ? 'imgDecodeFail' : 'extraFail.canvas' };
+    }
+  }
+  if (k === 'pdf') {
+    if (!doc.pdfSess || !doc.pdfSess.doc) return { ok: false, messageKey: 'extraFail.pdfNotReady' };
+    try {
+      const canvas = await doc.pdfSess.renderPageForImage(doc.pdfPage || 1, 2, EXPORT_LIMITS.PDF_IMAGE_MAX_PIXELS);
+      if (!canvas) return { ok: false, messageKey: 'extraFail.canvas' };
+      const r = await canvasElementToBlob(canvas, fmt);
+      const page = Math.max(1, doc.pdfPage || 1);
+      return { ok: true, filename: `${base}_p${page}.${ext}`, blob: r.blob };
+    } catch (_) {
+      return { ok: false, messageKey: 'extraFail.canvas' };
+    }
+  }
+  const cap = await captureDocView(doc, fmt);
+  if (!cap || !cap.blob) return { ok: false, messageKey: 'extraFail.capture' };
+  return { ok: true, filename: `${base}.${ext}`, blob: cap.blob };
+}
+
 function openExportSheet(doc) {
   const editable = isTextKind(doc.kind);
   const body = el('div');
@@ -3052,6 +3307,9 @@ function openExportSheet(doc) {
   } else if (!editable) {
     body.append(el('p', { class: 'note-line', text: t('sheetViewOnly') }));
   }
+
+  const extra = buildExtraExportSection(doc);
+  if (extra) body.append(extra);
 
   const printItems = [menuItem('printer', t('printItem'), t('printSub'), () => { closeSheet(); doPrint(doc); }, 'menuPrint')];
   if (doc.kind === 'pdf') {
@@ -3500,6 +3758,8 @@ function init() {
     openBytes,
     saveCopy,
     doConvert,
+    doExtraExport,
+    extraExportsFor,
     doPrint,
     preparePrint,
     doPrintAll,
