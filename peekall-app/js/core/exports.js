@@ -1,16 +1,22 @@
-// 바로뷰(PeekAll) — Phase 3.6 (v3.6.0) — 오프라인 저장/변환 엔진 (TXT · CSV · XLSX · PNG · JPEG)
+// 바로뷰(PeekAll) — Phase 3.7 (v3.7.0) — 오프라인 저장/변환 엔진 (TXT · CSV · XLSX · PNG · JPEG · 전체 페이지)
 // 100% 클라이언트: 이미 번들된 SheetJS(window.XLSX) · 브라우저 Canvas · DOMParser/XMLSerializer 만 사용.
 // 신규 외부 라이브러리 0 · 외부 요청 0 (CSP connect-src 'none').
 // 원본 파일은 절대 건드리지 않는다 — 모든 결과는 새 Blob 사본으로만 내려받는다.
+// v3.7.0: PDF 전 페이지 TXT(상한 500쪽 · 같은 y 행을 x 순으로 병합) + 전체 페이지 흐름 캡처(A4 높이 분할 · 진행률/취소).
 import { parseDelimited, serializeDelimited } from './csv.js';
 
 export const EXPORT_LIMITS = Object.freeze({
-  PDF_TEXT_MAX_PAGES: 200,            // PDF → TXT: 앞 200쪽까지만 (안전 상한, 초과 시 파일 끝에 정직 안내)
+  PDF_TEXT_MAX_PAGES: 500,            // PDF → TXT: 앞 500쪽까지 (안전 상한, 초과 시 파일 끝에 정직 안내)
   PDF_TEXT_MAX_CHARS: 2_000_000,      // PDF → TXT: 최대 200만 자
+  PDF_IMAGE_MAX_PAGES: 300,            // PDF → PNG/JPEG 전체 페이지: 최대 300쪽 (초과 시 앞 300쪽만 · 정직 안내)
   IMAGE_EXPORT_MAX_PIXELS: 40_000_000, // 이미지 → PNG/JPEG: 최대 4,000만 화소 (초과 시 비율 유지 축소)
   PDF_IMAGE_MAX_PIXELS: 30_000_000,    // PDF 쪽 → PNG/JPEG: 최대 3,000만 화소
   DOM_CAPTURE_MAX_PIXELS: 24_000_000,  // DOCX·HWP·HWPX·PPTX 화면 → PNG/JPEG: 최대 2,400만 화소
   DOM_CAPTURE_SCALE: 2,                // 화면 캡처 배율(2배 — 글자가 선명)
+  FLOW_CAPTURE_WIDTH: 794,             // 전체 페이지 흐름 캡처 폭(A4 96dpi = 794px)
+  FLOW_SLICE_CSS_HEIGHT: 1123,         // 전체 페이지 흐름 캡처 A4 쪽 높이(1123px)마다 분할
+  FLOW_MAX_SLICES: 120,                // 흐름 캡처 최대 쪽 수(안전 상한 — 넘으면 균등 분할)
+  FLOW_CAPTURE_SCALE: 2,               // 흐름 캡처 배율(2배)
   JPEG_QUALITY: 0.92,                  // JPEG 품질 0.92
 });
 
@@ -223,29 +229,54 @@ export function xlsxToText(office) {
   return parts.join('\n\n').trim();
 }
 
-/** PDF 텍스트 아이템(pdf.js TextItem[]) → 줄바꿈 있는 본문 텍스트 */
+/**
+ * PDF 텍스트 아이템(pdf.js TextItem[]) → 줄바꿈 있는 본문 텍스트 (v3.7.0 개선)
+ *  · 같은 y 좌표 행(|y1-y2| < 2.5)의 아이템을 x 좌표 오름차순으로 정렬해 "한 행 = 한 줄"로 병합한다.
+ *  · 표처럼 칸 사이 간격이 넓은 곳(> 24pt)은 탭(\t)으로, 단어 사이(> 2.2pt)는 공백으로 잇는다.
+ *  · 행은 위(큰 y) → 아래(작은 y) 순서(pdf.js 사용자 좌표계는 y가 위로 증가).
+ *  · 빈 줄·연속 공백은 정리한다.
+ */
 export function pdfTextItemsToText(items) {
   const arr = Array.isArray(items) ? items : [];
-  let out = '';
-  let prev = null;
-  const okT = (t) => Array.isArray(t) && t.length >= 6;
+  const ROW_TOL = 2.5;
+  const rows = [];
+  const loose = [];
   for (const it of arr) {
-    if (!it) continue;
-    if (typeof it.str !== 'string' || it.str === '') { if (it.hasEOL) out += '\n'; prev = it; continue; }
-    if (prev && okT(prev.transform) && okT(it.transform)) {
-      const sameLine = Math.abs(prev.transform[5] - it.transform[5]) < 2;
-      if (sameLine && prev.str && prev.str !== '') {
-        // pdf.js 의 width 는 transform 과 같은 사용자 좌표계(point) 단위다 — 그대로 더한다
-        const prevEnd = prev.transform[4] + (Number(prev.width) || 0);
-        const gap = it.transform[4] - prevEnd;
-        if (gap > 2 && !/\s$/.test(out) && !/^\s/.test(it.str)) out += ' ';
-      }
-    }
-    out += it.str;
-    if (it.hasEOL) out += '\n';
-    prev = it;
+    if (!it || typeof it.str !== 'string' || it.str === '') continue;
+    const tr = it.transform;
+    const x = Array.isArray(tr) && tr.length >= 6 ? Number(tr[4]) : NaN;
+    const y = Array.isArray(tr) && tr.length >= 6 ? Number(tr[5]) : NaN;
+    if (!Number.isFinite(x) || !Number.isFinite(y)) { loose.push(String(it.str)); continue; }
+    const w = Number(it.width) || 0;
+    let row = null;
+    for (const r of rows) { if (Math.abs(r.y - y) < ROW_TOL) { row = r; break; } }
+    if (!row) { row = { y, items: [] }; rows.push(row); }
+    row.items.push({ x, w, str: it.str });
   }
-  return out.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  rows.sort((a, b) => b.y - a.y);
+  const lines = [];
+  for (const row of rows) {
+    row.items.sort((a, b) => a.x - b.x);
+    let line = '';
+    let prevEnd = null;
+    for (const it of row.items) {
+      const s = String(it.str).replace(/\u00A0/g, ' ');
+      if (prevEnd != null) {
+        const gap = it.x - prevEnd;
+        if (gap > 24) line += '\t';
+        else if (gap > 2.2) line += ' ';
+      }
+      line += s;
+      prevEnd = it.x + it.w;
+    }
+    line = line.replace(/\t+/g, '\t').replace(/ +/g, ' ').replace(/[ \t]+$/g, '').replace(/^ +/g, '');
+    if (line.trim()) lines.push(line);
+  }
+  for (const s of loose) {
+    const v = String(s).replace(/\u00A0/g, ' ').replace(/ +/g, ' ').replace(/[ \t]+$/g, '').trim();
+    if (v) lines.push(v);
+  }
+  return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 /* ============================== 바이트 · Canvas 도우미 ============================== */
@@ -468,6 +499,134 @@ export async function captureElementToBlob(el, opts = {}) {
   canvas.width = 0; canvas.height = 0;
   if (!blob) return null;
   return { blob, width: outW, height: outH };
+}
+
+/* ============================== v3.7.0: 전체 페이지 흐름 캡처 (A4 높이 분할) ============================== */
+
+/**
+ * 전체 페이지 흐름 캡처용 스타일 — @media print 안에만 있던 print-* 규칙을 화면 캡처(SVG foreignObject)에서도 적용한다.
+ * 라이트 고정 색(흰 바탕 · #111 글자) · 외부 URL 0.
+ */
+export const FLOW_CAPTURE_CSS = [
+  '.export-flow, .export-flow * { box-sizing: border-box; }',
+  '.export-flow { font-family: "Malgun Gothic", "맑은 고딕", "Noto Sans KR", sans-serif; color: #111111; background: #FFFFFF; }',
+  '.export-flow .print-pre { margin: 0; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; font-family: ui-monospace, "Courier New", monospace; font-size: 10.5pt; line-height: 1.6; color: #111111; }',
+  '.export-flow .print-table { width: 100%; border-collapse: collapse; font-size: 9pt; }',
+  '.export-flow .print-table th, .export-flow .print-table td { border: 1px solid #999999; padding: 5px 7px; text-align: left; vertical-align: top; word-break: break-word; }',
+  '.export-flow .print-table th { background: #F0F0F0; }',
+  '.export-flow .print-table tr { page-break-inside: avoid; }',
+  '.export-flow .print-cue { margin: 0 0 10pt; }',
+  '.export-flow .print-cue-time { font-family: ui-monospace, monospace; font-size: 9pt; font-weight: 700; color: #333333; }',
+  '.export-flow .print-cue-text { font-size: 11.5pt; line-height: 1.55; white-space: pre-wrap; }',
+  '.export-flow .print-img { display: block; max-width: 100%; max-height: 250mm; margin: 0 auto; object-fit: contain; }',
+  '.export-flow .print-list { margin: 0; padding-left: 18pt; font-size: 10pt; line-height: 1.6; }',
+  '.export-flow .print-md { font-size: 11pt; line-height: 1.65; color: #111111; }',
+  '.export-flow .print-md.md-preview { max-height: none !important; overflow: visible !important; padding: 0; }',
+  '.export-flow .print-md h1, .export-flow .print-md h2, .export-flow .print-md h3 { color: #111111; }',
+  '.export-flow .print-md pre { background: #F4F4F4; color: #111111; border: 1px solid #CCCCCC; }',
+  '.export-flow .print-md code { color: #111111; }',
+  '.export-flow .print-md a { color: #111111; text-decoration: underline; }',
+  '.export-flow .print-md th { background: #F0F0F0; }',
+  '.export-flow .print-md table { border-collapse: collapse; }',
+  '.export-flow .print-md img { max-width: 100%; height: auto; }',
+  '.export-flow .print-note { font-size: 9pt; color: #555555; margin-top: 12pt; }',
+  '.export-flow .print-slide { margin: 0; }',
+  '.export-flow .office-print-p { white-space: pre-wrap; overflow-wrap: anywhere; }',
+].join('\n');
+
+/**
+ * 떨어져 있는(또는 화면 밖) 문서 노드를 폭 W 픽셀의 흐름 문서로 조판해 A4 높이(기본 1123px CSS)마다 잘라
+ * PNG/JPEG Blob 배열로 돌려준다. (v3.7.0 — 전체 페이지 저장)
+ *  · 100% 로컬: CSSOM 스타일 + data: 이미지 + SVG foreignObject → Canvas.
+ *  · 긴 문서 안전장치: 쪽 수 상한(FLOW_MAX_SLICES)·쪽당 화소 상한(maxPixels) 안에서 배율을 자동 조절한다.
+ *  · 진행률: onTotal(total, fullHeightCss) → onSlice(cur, total). 취소: isCancelled() → cancelled=true.
+ * @param {HTMLElement} el 캡처할 내용 노드(문서에 붙어 있지 않아도 됨)
+ * @param {{format?:'png'|'jpeg', width?:number, sliceHeightCss?:number, singlePage?:boolean,
+ *          scale?:number, maxPixels?:number, paddingX?:number, paddingY?:number, imageMap?:Map<string,string>,
+ *          extraCss?:string, onTotal?:Function, onSlice?:Function, isCancelled?:Function}} opts
+ * @returns {Promise<{ok:boolean, blobs:Array<{blob:Blob,width:number,height:number}>, total:number, cancelled:boolean}>}
+ */
+export async function captureElementSlices(el, opts = {}) {
+  const fail = (cancelled, blobs = [], total = 0) => ({ ok: false, blobs, total, cancelled: !!cancelled });
+  if (!el) return fail(false);
+  const format = opts.format === 'jpeg' ? 'jpeg' : 'png';
+  const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
+  const quality = format === 'jpeg' ? EXPORT_LIMITS.JPEG_QUALITY : undefined;
+  const W = Math.max(200, Math.min(2000, Math.round(opts.width || EXPORT_LIMITS.FLOW_CAPTURE_WIDTH)));
+  const padV = opts.paddingY == null ? 34 : Math.max(0, Number(opts.paddingY) || 0);
+  const padH = opts.paddingX == null ? 40 : Math.max(0, Number(opts.paddingX) || 0);
+  const cssText = collectDocumentCssText();
+  const clone = el.cloneNode(true);
+  const map = opts.imageMap || null;
+  for (const im of Array.from(clone.querySelectorAll('img'))) {
+    const src = im.getAttribute('src') || '';
+    if (map && map.has(src)) { im.setAttribute('src', map.get(src)); continue; }
+    if (!/^data:image\/(png|jpeg|jpg|pjpeg|x-png|gif|webp|bmp|x-ms-bmp);base64,/i.test(src)) {
+      im.removeAttribute('src');
+      im.setAttribute('alt', '');
+    }
+  }
+  const outer = document.createElement('div');
+  outer.style.cssText = 'position:fixed;left:-10000px;top:0;visibility:hidden;pointer-events:none;z-index:-1;';
+  const holder = document.createElement('div');
+  holder.style.cssText = `width:${W}px;box-sizing:border-box;padding:${padV}px ${padH}px;background:#FFFFFF;color:#111111;`;
+  const styleEl = document.createElement('style');
+  styleEl.textContent = cssText + '\n' + FLOW_CAPTURE_CSS + '\n' + (opts.extraCss || '');
+  holder.append(styleEl);
+  const flowWrap = document.createElement('div');
+  flowWrap.className = 'export-flow';
+  flowWrap.append(clone);
+  holder.append(flowWrap);
+  outer.append(holder);
+  document.body.append(outer);
+  try {
+    const fullH = Math.max(1, Math.ceil(holder.getBoundingClientRect().height));
+    let sliceH = opts.singlePage ? fullH : Math.max(200, Math.round(opts.sliceHeightCss || EXPORT_LIMITS.FLOW_SLICE_CSS_HEIGHT));
+    let total = opts.singlePage ? 1 : Math.max(1, Math.ceil(fullH / sliceH));
+    if (opts.singlePage) sliceH = fullH;
+    else if (total > EXPORT_LIMITS.FLOW_MAX_SLICES) {
+      total = EXPORT_LIMITS.FLOW_MAX_SLICES;
+      sliceH = Math.ceil(fullH / total);
+    }
+    let scale = Number(opts.scale) || EXPORT_LIMITS.FLOW_CAPTURE_SCALE;
+    const maxPixels = opts.maxPixels || EXPORT_LIMITS.DOM_CAPTURE_MAX_PIXELS;
+    if (W * sliceH * scale * scale > maxPixels) scale = Math.max(0.5, Math.sqrt(maxPixels / (W * sliceH)));
+    const outW = Math.max(1, Math.floor(W * scale));
+    if (typeof opts.onTotal === 'function') { try { opts.onTotal(total, fullH); } catch (_) { /* noop */ } }
+    let xhtml;
+    try { xhtml = new XMLSerializer().serializeToString(holder); } catch (_) { return fail(false, [], total); }
+    const blobs = [];
+    for (let i = 0; i < total; i++) {
+      if (typeof opts.isCancelled === 'function' && opts.isCancelled()) return fail(true, blobs, total);
+      const y = i * sliceH;
+      const sh = Math.min(sliceH, fullH - y);
+      if (sh <= 0) break;
+      const outH = Math.max(1, Math.floor(sh * scale));
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${outW}" height="${outH}" viewBox="0 ${y} ${W} ${sh}"><foreignObject x="0" y="0" width="${W}" height="${fullH}">${xhtml}</foreignObject></svg>`;
+      let dataUrl;
+      try { dataUrl = 'data:image/svg+xml;charset=utf-8;base64,' + bytesToBase64(new TextEncoder().encode(svg)); } catch (_) { return fail(false, blobs, total); }
+      let img;
+      try { img = await loadImageElement(dataUrl); } catch (_) { return fail(false, blobs, total); }
+      const canvas = document.createElement('canvas');
+      canvas.width = outW;
+      canvas.height = outH;
+      let ctx = null;
+      try { ctx = canvas.getContext('2d'); } catch (_) { ctx = null; }
+      if (!ctx) { canvas.width = 0; canvas.height = 0; return fail(false, blobs, total); }
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, outW, outH);
+      try { ctx.drawImage(img, 0, 0, outW, outH); } catch (_) { canvas.width = 0; canvas.height = 0; return fail(false, blobs, total); }
+      const blob = await canvasToBlob(canvas, mime, quality);
+      canvas.width = 0;
+      canvas.height = 0;
+      if (!blob) return fail(false, blobs, total);
+      blobs.push({ blob, width: outW, height: outH });
+      if (typeof opts.onSlice === 'function') { try { opts.onSlice(i + 1, total); } catch (_) { /* noop */ } }
+    }
+    return { ok: true, blobs, total, cancelled: false };
+  } finally {
+    try { outer.remove(); } catch (_) { /* noop */ }
+  }
 }
 
 /* ============================== 파일 이름 도우미 ============================== */

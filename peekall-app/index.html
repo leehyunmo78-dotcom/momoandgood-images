@@ -118,6 +118,15 @@
           </div>
         </div>
 
+        <section class="card recent" aria-labelledby="recentTitle">
+          <div class="section-head">
+            <h2 id="recentTitle" data-i18n="recentTitle">최근에 연 파일</h2>
+            <button class="link-btn" id="btnClearRecent" type="button" data-i18n="recentClear">기록 지우기</button>
+          </div>
+          <ul id="recentList" class="recent-list"></ul>
+          <p class="note-line" data-i18n="recentNote">이름 · 크기 · 형식만 이 기기에 기억하고, 파일 내용은 저장하지 않습니다.</p>
+        </section>
+
         <section class="card samples" aria-labelledby="samplesTitle">
           <div class="section-head">
             <h2 id="samplesTitle" data-i18n="samplesTitle">샘플로 바로 체험해 보기</h2>
@@ -135,14 +144,7 @@
           </p>
         </section>
 
-        <section class="card recent" aria-labelledby="recentTitle">
-          <div class="section-head">
-            <h2 id="recentTitle" data-i18n="recentTitle">최근에 연 파일</h2>
-            <button class="link-btn" id="btnClearRecent" type="button" data-i18n="recentClear">기록 지우기</button>
-          </div>
-          <ul id="recentList" class="recent-list"></ul>
-          <p class="note-line" data-i18n="recentNote">이름 · 크기 · 형식만 이 기기에 기억하고, 파일 내용은 저장하지 않습니다.</p>
-        </section>
+
       </section>
 
       <!-- ============ 뷰어 (JS로 그림) ============ -->
@@ -151,6 +153,7 @@
 
     <footer class="foot">
       <p data-i18n="footLine">바로뷰(PeekAll) Phase 1 · 100% 로컬 처리 · 서버 없음</p>
+      <p class="foot-brand"><img class="foot-rabbit" src="icons/momo-rabbit-mini.png" alt="" width="24" height="24"><span data-i18n="madeBy">Made by 모모앤굿</span></p>
     </footer>
   </div>
 

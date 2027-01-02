@@ -2,6 +2,7 @@
 // 보안: enableScripting:false, isEvalSupported:false, PDF 내장 JavaScript·자동 링크·첨부 실행 경로 없음.
 // 100% 로컬: 표준 글꼴/CMap/WASM 데이터는 Service Worker 캐시(Cache Storage)에서만 읽습니다(네트워크 0, CSP connect-src 'none').
 import { AppError, CODES } from './errors.js';
+import { pdfTextItemsToText } from './exports.js';
 
 const PDF_BASE = new URL('../../vendor/pdf/', import.meta.url).href;
 
@@ -86,8 +87,10 @@ export class PdfSession {
     await ensurePdfAssetsReady();
     this.lib = lib;
     let passwordCanceled = false;
+    // v3.7.0: pdf.js getDocument가 넘긴 ArrayBuffer를 워커로 transfer(분리)하므로 반드시 사본을 넘긴다.
+    //        원본 doc.bytes는 그대로 보존되어 'PDF로 저장 — 원본 그대로' 사본 저장(savePdfCopy)에 쓰인다.
     const loadingTask = lib.getDocument({
-      data: bytes,
+      data: bytes.slice(),
       cMapUrl: new URL('cmaps/', PDF_BASE).href,
       cMapPacked: true,
       useSystemFonts: true,
@@ -251,9 +254,10 @@ export class PdfSession {
 
   /**
    * v3.6.0 — 전체 페이지 텍스트 추출 (TXT 저장용). 100% 로컬 · pdf.js getTextContent()만 사용.
-   * 안전 상한: 앞 200쪽 · 200만 자 (초과 시 truncated=true 를 정직하게 돌려준다).
+   * v3.7.0 — 쪽마다 pdfTextItemsToText() 로 같은 y 행을 x 순으로 병합(한 행 = 한 줄 · 표는 탭 구분).
+   * 안전 상한: 앞 500쪽 · 200만 자 (초과 시 truncated=true 를 정직하게 돌려준다).
    */
-  async extractText({ maxPages = 200, maxChars = 2_000_000 } = {}) {
+  async extractText({ maxPages = 500, maxChars = 2_000_000 } = {}) {
     if (this.destroyed || !this.doc) return { text: '', pages: 0, totalPages: 0, truncated: false, chars: 0 };
     const total = this.numPages || 0;
     const upto = Math.min(total, Math.max(1, maxPages));
@@ -266,24 +270,7 @@ export class PdfSession {
       let tc;
       try { tc = await page.getTextContent(); } catch (_) { tc = null; }
       const items = (tc && Array.isArray(tc.items)) ? tc.items : [];
-      let pageText = '';
-      let prev = null;
-      for (const it of items) {
-        if (!it) continue;
-        if (prev && Array.isArray(prev.transform) && Array.isArray(it.transform) && typeof it.str === 'string' && it.str !== '') {
-          const sameLine = Math.abs(prev.transform[5] - it.transform[5]) < 2;
-          if (sameLine && prev.str) {
-            // pdf.js width 는 transform 과 같은 사용자 좌표계(point) 단위
-            const prevEnd = prev.transform[4] + (Number(prev.width) || 0);
-            const gap = it.transform[4] - prevEnd;
-            if (gap > 2 && !/\s$/.test(pageText) && !/^\s/.test(it.str)) pageText += ' ';
-          }
-        }
-        if (typeof it.str === 'string') pageText += it.str;
-        if (it.hasEOL) pageText += '\n';
-        prev = it;
-      }
-      pageText = pageText.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      const pageText = pdfTextItemsToText(items);
       if (pageText) { out += (out ? '\n\n' : '') + pageText; pages++; }
       if (out.length >= maxChars) { out = out.slice(0, maxChars); truncated = true; break; }
     }

@@ -1,8 +1,8 @@
 // 바로뷰(PeekAll) — Service Worker (100% 오프라인 프리캐시)
 // 앱 셸 + PDF 자산(cmap/wasm) + 라이브러리를 설치 시 모두 캐시합니다.
 // 외부 출처 요청은 가로채지 않으며, 앱 자체가 외부 요청을 만들지 않습니다.
-// v3.6.0: 캐시 이름을 올리면 이전 캐시(peekall-phase352-v3.5.2 · peekall-phase351-v3.5.1 · peekall-phase35-v3.5.0 · peekall-phase34-v3.4.0 · peekall-phase33-v3.3.0 · peekall-phase32-v3.2.0)는 activate에서 자동 삭제된다.
-const CACHE_VERSION = 'peekall-phase36-v3.6.0-gate1';
+// v3.7.0: 캐시 이름을 올리면 이전 캐시(peekall-phase36-v3.6.0 · peekall-phase352-v3.5.2 · peekall-phase351-v3.5.1 · peekall-phase35-v3.5.0 · peekall-phase34-v3.4.0 · peekall-phase33-v3.3.0 · peekall-phase32-v3.2.0)는 activate에서 자동 삭제된다.
+const CACHE_VERSION = 'peekall-phase37-v3.7.0-gate1';
 const PRECACHE = [
   "./css/app.css",
   "./css/gate.css",
@@ -16,6 +16,7 @@ const PRECACHE = [
   "./icons/icon-maskable.svg",
   "./icons/mascot-512.png",
   "./icons/mascot.svg",
+  "./icons/momo-rabbit-mini.png",
   "./index.html",
   "./js/app.js",
   "./js/core/convert.js",
